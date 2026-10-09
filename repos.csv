@@ -1,2 +1,2 @@
 ghes_org,ghes_repo,repo_url,repo_size_MB,github_org,github_repo,gh_repo_visibility
-ghes-mig-org,python-app,GHES-GHEC-MIGRATION,gh-python-app,private
+ghes-mig-org,python-app,https://ghes.msft-factory.github-apps.io/ghes-mig-org/python-app,0,GHES-GHEC-MIGRATION,gh-python-app,private
