@@ -1,12 +1,3 @@
-ghes_org,ghes_repo,repo_url,repo_size_MB,github_org,github_repo,gh_repo_visibility
-FACTORY-TEAM,FACTORY-TEAM-REPO1,https://ghes.msft-factory.github-apps.io/FACTORY-TEAM/FACTORY-TEAM-REPO1,0,GH-MIGRATION-ORG,FACTORY-TEAM-REPO1,private
-FACTORY-TEAM,FACTORY-TEAM-REPO2,https://ghes.msft-factory.github-apps.io/FACTORY-TEAM/FACTORY-TEAM-REPO2,0,GH-MIGRATION-ORG,FACTORY-TEAM-REPO2,private
-ghes-mig-org,python-app,https://ghes.msft-factory.github-apps.io/ghes-mig-org/python-app,0,GH-MIGRATION-ORG,python-app,private
-ghes-mig-org,ghes-to-ghec-poc,https://ghes.msft-factory.github-apps.io/ghes-mig-org/ghes-to-ghec-poc,0,ADOTOGH-MIGRATION,ghes-to-ghec-poc,private
-ghes-mig-org,ruleset-poc,https://ghes.msft-factory.github-apps.io/ghes-mig-org/ruleset-poc,0,ADOTOGH-MIGRATION,ruleset-poc,private
-GHES-MIGRATION-TEST,GHES-MIGRATION-REPO1,https://ghes.msft-factory.github-apps.io/GHES-MIGRATION-TEST/GHES-MIGRATION-REPO1,0,ADOTOGH-MIGRATION,GHES-MIGRATION-REPO1,private
-GHES-MIGRATION-TEST,GHES-MIGRATION-REPO2,https://ghes.msft-factory.github-apps.io/GHES-MIGRATION-TEST/GHES-MIGRATION-REPO2,0,ADOTOGH-MIGRATION,GHES-MIGRATION-REPO2,private
-GHES-MIGRATION-TEST,GHES-MIGRATION-REPO3,https://ghes.msft-factory.github-apps.io/GHES-MIGRATION-TEST/GHES-MIGRATION-REPO3,0,GHES-GHEC-MIGRATION,GHES-MIGRATION-REPO3,private
-Ghes-test-syed,nodejs,https://ghes.msft-factory.github-apps.io/Ghes-test-syed/nodejs,0,GHES-GHEC-MIGRATION,nodejs,private
-GHES2GHEC-POC,GHES2GHEC-POC-REPO1,https://ghes.msft-factory.github-apps.io/GHES2GHEC-POC/GHES2GHEC-POC-REPO1,0,GHES-GHEC-MIGRATION,GHES2GHEC-POC-REPO1,private
-GHES2GHEC-POC,GHES2GHEC-POC-REPO2,https://ghes.msft-factory.github-apps.io/GHES2GHEC-POC/GHES2GHEC-POC-REPO2,0,GHES-GHEC-MIGRATION,GHES2GHEC-POC-REPO2,private
+ghes_org,ghes_repo,repo_url,github_org,github_repo,gh_repo_visibility
+FACTORY-TEAM,FACTORY-TEAM-REPO1,https://ghes.msft-factory.github-apps.io/FACTORY-TEAM/FACTORY-TEAM-REPO1,GH-MIGRATION-ORG,FACTORY-TEAM-REPO1,private
+FACTORY-TEAM,FACTORY-TEAM-REPO2,https://ghes.msft-factory.github-apps.io/FACTORY-TEAM/FACTORY-TEAM-REPO2,GH-MIGRATION-ORG,FACTORY-TEAM-REPO2,private
