@@ -1,3 +1,4 @@
 ghes_org,ghes_repo,repo_url,github_org,github_repo,gh_repo_visibility
 FACTORY-TEAM,FACTORY-TEAM-REPO1,https://ghes.msft-factory.github-apps.io/FACTORY-TEAM/FACTORY-TEAM-REPO1,GH-MIGRATION-ORG,FACTORY-TEAM-REPO1,private
 FACTORY-TEAM,FACTORY-TEAM-REPO2,https://ghes.msft-factory.github-apps.io/FACTORY-TEAM/FACTORY-TEAM-REPO2,GH-MIGRATION-ORG,FACTORY-TEAM-REPO2,private
+ghes-mig-org,ghes-to-ghec-poc,https://ghes.msft-factory.github-apps.io/ghes-mig-org/ghes-to-ghec-poc,GH-MIGRATION-ORG,ghes-to-ghec-poc,private
