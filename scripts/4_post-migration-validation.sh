@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -25,10 +26,16 @@ write_log() {
 # ----------------------------
 # Helpers
 # ----------------------------
-is_json() { jq -e . >/dev/null 2>&1; }
+is_json() {
+  jq -e . >/dev/null 2>&1
+}
 
 urlencode() {
   jq -rn --arg s "$1" '$s|@uri'
+}
+
+trim() {
+  sed 's/^[[:space:]]*//;s/[[:space:]]*$//'
 }
 
 # ----------------------------
@@ -83,6 +90,7 @@ get_github_branches_json() {
 
   while true; do
     local resp
+
     resp="$(gh api "/repos/$org/$repo/branches?page=$page&per_page=$per_page" 2>/dev/null)" || {
       write_log "❌ Failed to fetch GitHub branches for ${org}/${repo}"
       break
@@ -165,7 +173,7 @@ validate_migration() {
 
   write_log ""
   write_log "============================================================"
-  write_log "ℹ️  [$(date -u +%FT%TZ)] Validating: ${ghes_org}/${ghes_repo} -> ${github_org}/${github_repo}"
+  write_log "ℹ️ [$(date -u +%FT%TZ)] Validating: ${ghes_org}/${ghes_repo} -> ${github_org}/${github_repo}"
   write_log "============================================================"
 
   local gh_branches ghes_branches
@@ -173,12 +181,12 @@ validate_migration() {
   gh_branches="$(get_github_branches_json "$github_org" "$github_repo")"
   ghes_branches="$(get_ghes_branches_json "$ghes_org" "$ghes_repo")"
 
-  # ✅ FULL arrays (no limit here)
+  # Full branch arrays
   mapfile -t gh_array < <(echo "$gh_branches" | jq -r '.[].name')
   mapfile -t ghes_array < <(echo "$ghes_branches" | jq -r '.[].name')
 
   # ----------------------------
-  # Branch validation (FULL)
+  # Branch validation
   # ----------------------------
   declare -A gh_map
   declare -A ghes_map
@@ -204,14 +212,14 @@ validate_migration() {
     [[ -z "${ghes_map[$b]:-}" ]] && missing_in_ghes+=("$b")
   done
 
-  # ✅ Branch count (UNCHANGED)
+  # Branch count
   if [[ ${#ghes_array[@]} -eq ${#gh_array[@]} ]]; then
     write_log "✅ Branch Count MATCHED | GHES=${#ghes_array[@]} GitHub=${#gh_array[@]}"
   else
     write_log "❌ Branch Count NOT MATCHED | GHES=${#ghes_array[@]} GitHub=${#gh_array[@]}"
   fi
 
-  # Missing
+  # Missing branches
   [[ ${#missing_in_github[@]} -gt 0 ]] && \
     write_log "⚠️ Missing in GitHub: ${missing_in_github[*]}" || \
     write_log "✅ No branches missing in GitHub"
@@ -221,15 +229,12 @@ validate_migration() {
     write_log "✅ No extra branches found"
 
   # ----------------------------
-  # ✅ LIMIT ONLY FOR COMMIT VALIDATION
+  # Commit validation - First 10 branches
   # ----------------------------
   mapfile -t gh_limited_array < <(printf '%s\n' "${gh_array[@]}" | head -n 10)
 
   write_log "ℹ️ Commit validation running only for first 10 branches"
 
-  # ----------------------------
-  # Commit validation (LIMITED)
-  # ----------------------------
   local branch
   local gh_pair ghes_pair
   local gh_count gh_sha
@@ -247,19 +252,19 @@ validate_migration() {
     ghes_count="${ghes_pair%%|*}"
     ghes_sha="${ghes_pair#*|}"
 
-# ✅ Commit comparison
-  if [[ "$gh_count" == "$ghes_count" ]]; then
-    write_log "Branch '$branch': GHES Commits=$ghes_count | GitHub Commits=$gh_count | ✅ Matching"
-  else
-    write_log "Branch '$branch': GHES Commits=$ghes_count | GitHub Commits=$gh_count | ❌ NOT Matching"
-  fi
+    # Commit comparison
+    if [[ "$gh_count" == "$ghes_count" ]]; then
+      write_log "Branch '$branch': GHES Commits=$ghes_count | GitHub Commits=$gh_count | ✅ Matching"
+    else
+      write_log "Branch '$branch': GHES Commits=$ghes_count | GitHub Commits=$gh_count | ❌ NOT Matching"
+    fi
 
-  # ✅ SHA comparison
-  if [[ "$ghes_sha" == "$gh_sha" && -n "$ghes_sha" ]]; then
-    write_log "Branch '$branch': GHES SHA=$ghes_sha | GitHub SHA=$gh_sha | ✅ Matching"
-  else
-    write_log "Branch '$branch': GHES SHA=$ghes_sha | GitHub SHA=$gh_sha | ❌ NOT Matching"
-  fi
+    # SHA comparison
+    if [[ "$ghes_sha" == "$gh_sha" && -n "$ghes_sha" ]]; then
+      write_log "Branch '$branch': GHES SHA=$ghes_sha | GitHub SHA=$gh_sha | ✅ Matching"
+    else
+      write_log "Branch '$branch': GHES SHA=$ghes_sha | GitHub SHA=$gh_sha | ❌ NOT Matching"
+    fi
   done
 
   write_log "✅ Validation completed for: ${github_org}/${github_repo}"
@@ -270,20 +275,48 @@ validate_migration() {
 # ----------------------------
 validate_from_csv() {
   local csv="repos.csv"
+  local row_number=1
 
   [[ ! -f "$csv" ]] && {
     write_log "❌ CSV file not found: $csv"
     exit 1
   }
 
-  tail -n +2 "$csv" | while IFS=',' read -r ghes_org ghes_repo _ _ github_org github_repo _; do
-    [[ -z "$ghes_org" || -z "$ghes_repo" || -z "$github_org" || -z "$github_repo" ]] && {
-      write_log "⚠️ Skipping invalid row"
+  write_log "Processing CSV: $csv"
+
+  while IFS=',' read -r ghes_org ghes_repo col3 col4 github_org github_repo col7 || \
+    [[ -n "${ghes_org:-}${ghes_repo:-}${github_org:-}${github_repo:-}" ]]; do
+
+    ((row_number++))
+
+    # Skip header
+    [[ "$row_number" -eq 2 ]] && continue
+
+    # Skip completely blank rows
+    [[ -z "${ghes_org:-}${ghes_repo:-}${github_org:-}${github_repo:-}" ]] && continue
+
+    # Trim whitespace and CRLF
+    ghes_org="$(printf '%s' "${ghes_org:-}" | trim)"
+    ghes_repo="$(printf '%s' "${ghes_repo:-}" | trim)"
+    github_org="$(printf '%s' "${github_org:-}" | trim)"
+    github_repo="$(printf '%s' "${github_repo:-}" | trim)"
+
+    # Validate required columns
+    if [[ -z "$ghes_org" || -z "$ghes_repo" || -z "$github_org" || -z "$github_repo" ]]; then
+      write_log "⚠️ Skipping invalid CSV row $row_number"
+      write_log "GHES Org='$ghes_org' | GHES Repo='$ghes_repo' | GitHub Org='$github_org' | GitHub Repo='$github_repo'"
       continue
-    }
+    fi
 
     validate_migration "$ghes_org" "$ghes_repo" "$github_org" "$github_repo"
-  done
+
+  done < "$csv"
 }
 
+# ----------------------------
+# Execute validation
+# ----------------------------
 validate_from_csv
+
+write_log ""
+write_log "✅ Post-migration validation process completed."
